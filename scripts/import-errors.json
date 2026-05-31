@@ -1,0 +1,18 @@
+[
+  {
+    "handle": "nesecer-viaje-liso-l-1uxhm",
+    "error": "POST /admin/products → 400: {\"type\":\"invalid_data\",\"message\":\"Product options are not provided for: [Nesecer viaje liso L].\"}"
+  },
+  {
+    "handle": "cartera-meryl",
+    "error": "POST /admin/products → 400: {\"type\":\"invalid_data\",\"message\":\"Product options are not provided for: [CARTERA MERYL].\"}"
+  },
+  {
+    "handle": "billetera-orsha1",
+    "error": "POST /admin/products → 400: {\"type\":\"invalid_data\",\"message\":\"Product options are not provided for: [BILLETERA ORSHA].\"}"
+  },
+  {
+    "handle": "billetera-arthur",
+    "error": "POST /admin/products → 400: {\"type\":\"invalid_data\",\"message\":\"Product options are not provided for: [BILLETERA ARTHUR].\"}"
+  }
+]

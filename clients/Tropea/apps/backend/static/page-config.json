@@ -1,0 +1,33 @@
+{
+  "home": {
+    "sections": [
+      {
+        "collectionHandle": "new-arrival",
+        "enabled": true,
+        "title": "",
+        "ctaText": "VER NEW ARRIVAL",
+        "ctaHref": "",
+        "bannerImage": "http://localhost:9001/static/1780251136844-s790000q40cb_2-01d571f81a2e587aef17789663268434-640-0.webp",
+        "maxProducts": 8
+      },
+      {
+        "collectionHandle": "equipaje",
+        "enabled": true,
+        "title": "Equipaje",
+        "ctaText": "VER EQUIPAJE",
+        "ctaHref": "",
+        "bannerImage": "",
+        "maxProducts": 8
+      }
+    ],
+    "banners": [
+      {
+        "id": "e5t0dhsc",
+        "imageUrl": "http://localhost:9001/static/1780254603204-banner-medio-2-web_1.jpg",
+        "href": "",
+        "enabled": true,
+        "afterSection": "new-arrival"
+      }
+    ]
+  }
+}
