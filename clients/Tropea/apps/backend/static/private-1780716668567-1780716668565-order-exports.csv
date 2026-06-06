@@ -1,0 +1,2 @@
+Order_ID,Display_ID,Order status,Date,Customer First name,Customer Last name,Customer Email,Customer ID,Shipping Address 1,Shipping Address 2,Shipping Country Code,Shipping City,Shipping Postal Code,Shipping Region ID,Fulfillment Status,Payment Status,Subtotal,Shipping Total,Discount Total,Tax Total,Total,Currency Code
+order_01KSZWG7DN67GYQW0Q728DJXCB,3,pending,2026-05-31T20:44:41.786Z,Rodrigo,Pintos,rpintosrossi@gmail.com,cus_01KSTXHPCJ0WAGFDVKVN6MVTJE,asdasd,,ar,asdasd,12312,reg_01KSX15EDJMYY8VEBAHG25WFY7,delivered,captured,5,0,0,1.05,6.05,ars

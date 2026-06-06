@@ -1,5 +1,6 @@
 import { listCartShippingMethods } from "@lib/data/fulfillment"
 import { listCartPaymentMethods } from "@lib/data/payment"
+import { getReservationOnly } from "@lib/data/page-config"
 import { HttpTypes } from "@medusajs/types"
 import Addresses from "@modules/checkout/components/addresses"
 import Payment from "@modules/checkout/components/payment"
@@ -19,10 +20,16 @@ export default async function CheckoutForm({
 
   const shippingMethods = await listCartShippingMethods(cart.id)
   const paymentMethods = await listCartPaymentMethods(cart.region?.id ?? "")
+  const reservationOnly = await getReservationOnly()
 
   if (!shippingMethods || !paymentMethods) {
     return null
   }
+
+  // En modo reserva, solo exponemos el método manual
+  const effectivePaymentMethods = reservationOnly
+    ? paymentMethods.filter((m) => m.id.startsWith("pp_system_default"))
+    : paymentMethods
 
   return (
     <div className="w-full grid grid-cols-1 gap-y-8">
@@ -30,9 +37,9 @@ export default async function CheckoutForm({
 
       <Shipping cart={cart} availableShippingMethods={shippingMethods} />
 
-      <Payment cart={cart} availablePaymentMethods={paymentMethods} />
+      <Payment cart={cart} availablePaymentMethods={effectivePaymentMethods} reservationOnly={reservationOnly} />
 
-      <Review cart={cart} />
+      <Review cart={cart} reservationOnly={reservationOnly} />
     </div>
   )
 }

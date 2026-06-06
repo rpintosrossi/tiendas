@@ -302,10 +302,10 @@ const Shipping: React.FC<ShippingProps> = ({
             <div className="grid">
               <div className="flex flex-col">
                 <span className="font-medium txt-medium text-ui-fg-base">
-                  Store
+                  Sucursal
                 </span>
                 <span className="mb-4 text-ui-fg-muted txt-medium">
-                  Choose a store near you
+                  Elegí la sucursal donde querés retirar
                 </span>
               </div>
               <div data-testid="delivery-options-container">
@@ -326,12 +326,14 @@ const Shipping: React.FC<ShippingProps> = ({
                           disabled={option.insufficient_inventory}
                           data-testid="delivery-option-radio"
                           className={clx(
-                            "flex items-center justify-between text-small-regular cursor-pointer py-4 border rounded-rounded px-8 mb-2 hover:shadow-borders-interactive-with-active",
+                            "flex items-center justify-between text-small-regular py-4 border rounded-rounded px-8 mb-2",
                             {
+                              "border-ui-border-interactive cursor-pointer hover:shadow-borders-interactive-with-active":
+                                !option.insufficient_inventory,
+                              "cursor-not-allowed opacity-60 bg-ui-bg-subtle":
+                                option.insufficient_inventory,
                               "border-ui-border-interactive":
                                 option.id === shippingMethodId,
-                              "hover:shadow-brders-none cursor-not-allowed":
-                                option.insufficient_inventory,
                             }
                           )}
                         >
@@ -349,14 +351,18 @@ const Shipping: React.FC<ShippingProps> = ({
                                     ?.address as HttpTypes.StoreCartAddress
                                 )}
                               </span>
+                              {option.insufficient_inventory && (
+                                <span className="flex items-center gap-1 mt-1" style={{ color: "#c0392b", fontSize: "12px", fontWeight: 600 }}>
+                                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0 }}>
+                                    <circle cx="12" cy="12" r="10" stroke="#c0392b" strokeWidth="2"/>
+                                    <path d="M12 7v5" stroke="#c0392b" strokeWidth="2" strokeLinecap="round"/>
+                                    <circle cx="12" cy="16.5" r="1" fill="#c0392b"/>
+                                  </svg>
+                                  Sin stock disponible para retiro
+                                </span>
+                              )}
                             </div>
                           </div>
-                          <span className="justify-self-end text-ui-fg-base">
-                            {convertToLocale({
-                              amount: option.amount!,
-                              currency_code: cart?.currency_code,
-                            })}
-                          </span>
                         </Radio>
                       )
                     })}

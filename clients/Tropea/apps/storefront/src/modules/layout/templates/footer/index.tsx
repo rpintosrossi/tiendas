@@ -44,7 +44,7 @@ export default async function Footer() {
             </span>
             <ul className="flex flex-col gap-y-2">
               {[
-                { label: "New Arrivals", href: "/collections" },
+                { label: "New Arrivals", href: "/collections/new-arrival" },
                 { label: "Carteras", href: "/categories/carteras" },
                 { label: "Billeteras", href: "/categories/billeteras" },
                 { label: "Accesorios", href: "/categories/accesorios" },
@@ -73,10 +73,10 @@ export default async function Footer() {
             <ul className="flex flex-col gap-y-2">
               {[
                 { label: "Preguntas Frecuentes", href: "/faqs" },
-                { label: "Medios de envío", href: "/faqs" },
-                { label: "Cómo comprar", href: "/faqs" },
+                { label: "Medios de envío", href: "/como-comprar" },
+                { label: "Cómo comprar", href: "/como-comprar" },
                 { label: "Sucursales", href: "/sucursales" },
-                { label: "Contacto", href: "/contact" },
+                { label: "Contacto", href: "/contacto" },
               ].map((link) => (
                 <li key={link.label}>
                   <LocalizedClientLink

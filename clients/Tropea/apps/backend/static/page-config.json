@@ -29,5 +29,8 @@
         "afterSection": "new-arrival"
       }
     ]
+  },
+  "store": {
+    "reservation_only": true
   }
 }

@@ -143,26 +143,26 @@ export default function ProductActions({
 
   // check if the selected variant is in stock
   const inStock = useMemo(() => {
-    // If we don't manage inventory, we can always add to cart
-    if (selectedVariant && !selectedVariant.manage_inventory) {
-      return true
+    if (!selectedVariant) return false
+
+    // Si no tiene sucursales/inventario definido, no se puede comprar
+    const sucursales = inventory[selectedVariant.id]
+    if (!sucursales || sucursales.length === 0) {
+      return false
+    }
+
+    // Si ninguna sucursal tiene stock disponible, no se puede comprar
+    const hasSomeStock = sucursales.some((s) => s.available > 0)
+    if (!hasSomeStock) {
+      return false
     }
 
     // If we allow back orders on the variant, we can add to cart
-    if (selectedVariant?.allow_backorder) {
+    if (selectedVariant.allow_backorder) {
       return true
     }
 
-    // If there is inventory available, we can add to cart
-    if (
-      selectedVariant?.manage_inventory &&
-      (selectedVariant?.inventory_quantity || 0) > 0
-    ) {
-      return true
-    }
-
-    // Otherwise, we can't add to cart
-    return false
+    return true
   }, [selectedVariant])
 
   const actionsRef = useRef<HTMLDivElement>(null)
@@ -201,22 +201,26 @@ export default function ProductActions({
 
     setIsAdding(true)
 
-    // Resolver imagen de la variante para guardar en metadata
-    const variantImgs = (selectedVariant as any).images as Array<{url:string}> | undefined
-    const variantMeta = selectedVariant.metadata as Record<string,unknown> | undefined
-    const variantImgUrl =
-      variantMeta?.image_url as string ||
-      variantImgs?.[0]?.url ||
-      galleryCtx?.images?.[0]?.url
+    try {
+      // Resolver imagen de la variante para guardar en metadata
+      const variantImgs = (selectedVariant as any).images as Array<{url:string}> | undefined
+      const variantMeta = selectedVariant.metadata as Record<string,unknown> | undefined
+      const variantImgUrl =
+        variantMeta?.image_url as string ||
+        variantImgs?.[0]?.url ||
+        galleryCtx?.images?.[0]?.url
 
-    await addToCart({
-      variantId: selectedVariant.id,
-      quantity: 1,
-      countryCode,
-      ...(variantImgUrl ? { metadata: { image_url: variantImgUrl } } : {}),
-    })
-
-    setIsAdding(false)
+      await addToCart({
+        variantId: selectedVariant.id,
+        quantity: 1,
+        countryCode,
+        ...(variantImgUrl ? { metadata: { image_url: variantImgUrl } } : {}),
+      })
+    } catch (e) {
+      console.error("Error al agregar al carrito:", e)
+    } finally {
+      setIsAdding(false)
+    }
   }
 
   return (
@@ -380,12 +384,24 @@ export default function ProductActions({
                         style={{
                           fontFamily: "'Montserrat', sans-serif",
                           fontSize: "11px",
-                          fontWeight: 500,
-                          color: s.available > 0 ? "#3a7a3a" : "#999",
+                          fontWeight: 600,
+                          color: s.available > 0 ? "#3a7a3a" : "#c0392b",
                           letterSpacing: "0.03em",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "4px",
                         }}
                       >
-                        {s.available > 0 ? "En stock" : "Sin stock"}
+                        {s.available > 0 ? "En stock" : (
+                          <>
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0 }}>
+                              <circle cx="12" cy="12" r="10" stroke="#c0392b" strokeWidth="2"/>
+                              <path d="M12 7v5" stroke="#c0392b" strokeWidth="2" strokeLinecap="round"/>
+                              <circle cx="12" cy="16.5" r="1" fill="#c0392b"/>
+                            </svg>
+                            Sin stock para retiro
+                          </>
+                        )}
                       </span>
                     </div>
                   ))}

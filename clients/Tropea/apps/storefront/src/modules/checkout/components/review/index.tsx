@@ -6,7 +6,7 @@ import PaymentButton from "../payment-button"
 import { useSearchParams } from "next/navigation"
 import { HttpTypes } from "@medusajs/types"
 
-const Review = ({ cart }: { cart: HttpTypes.StoreCart }) => {
+const Review = ({ cart, reservationOnly = false }: { cart: HttpTypes.StoreCart; reservationOnly?: boolean }) => {
   const searchParams = useSearchParams()
 
   const isOpen = searchParams.get("step") === "review"
@@ -18,7 +18,7 @@ const Review = ({ cart }: { cart: HttpTypes.StoreCart }) => {
   const previousStepsCompleted =
     cart.shipping_address &&
     (cart.shipping_methods?.length ?? 0) > 0 &&
-    (cart.payment_collection || paidByGiftcard)
+    (reservationOnly || cart.payment_collection || paidByGiftcard)
 
   return (
     <div className="bg-white">
@@ -44,7 +44,7 @@ const Review = ({ cart }: { cart: HttpTypes.StoreCart }) => {
               </Text>
             </div>
           </div>
-          <PaymentButton cart={cart} data-testid="submit-order-button" />
+          <PaymentButton cart={cart} data-testid="submit-order-button" reservationOnly={reservationOnly} />
         </>
       )}
     </div>

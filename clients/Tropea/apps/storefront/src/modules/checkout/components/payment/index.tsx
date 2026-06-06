@@ -22,9 +22,11 @@ import { useCallback, useEffect, useState } from "react"
 const Payment = ({
   cart,
   availablePaymentMethods,
+  reservationOnly = false,
 }: {
   cart: HttpTypes.StoreCart
   availablePaymentMethods: { id: string }[]
+  reservationOnly?: boolean
 }) => {
   const activeSession = cart.payment_collection?.payment_sessions?.find(
     (paymentSession) => paymentSession.status === "pending"
@@ -80,6 +82,19 @@ const Payment = ({
   const handleSubmit = async () => {
     setIsLoading(true)
     try {
+      if (reservationOnly) {
+        // En modo reserva, crear sesión manual y confirmar directo sin pasar por review
+        const activeSession = cart.payment_collection?.payment_sessions?.find(
+          (s) => s.status === "pending"
+        )
+        if (!activeSession) {
+          await initiatePaymentSession(cart, { provider_id: "pp_system_default" })
+        }
+        const { placeOrder } = await import("@lib/data/cart")
+        await placeOrder()
+        return
+      }
+
       const shouldInputCard =
         isStripeLike(selectedPaymentMethod) && !activeSession
 
@@ -101,6 +116,9 @@ const Payment = ({
         )
       }
     } catch (err) {
+      // Next.js redirect() throws internally — don't treat it as an error
+      if (err instanceof Error && err.message === "NEXT_REDIRECT") throw err
+      if (err && typeof err === "object" && "digest" in err) throw err
       setError(err instanceof Error ? err.message : String(err))
     } finally {
       setIsLoading(false)
@@ -110,6 +128,16 @@ const Payment = ({
   useEffect(() => {
     setError(null)
   }, [isOpen])
+
+  // En modo reserva, auto-seleccionar el método manual al abrir el paso
+  useEffect(() => {
+    if (reservationOnly && isOpen && !selectedPaymentMethod) {
+      const manualMethod = availablePaymentMethods.find((m) => m.id.startsWith("pp_system_default"))
+      if (manualMethod) {
+        void setPaymentMethod(manualMethod.id)
+      }
+    }
+  }, [reservationOnly, isOpen, availablePaymentMethods, selectedPaymentMethod])
 
   return (
     <div className="bg-white">
@@ -124,7 +152,7 @@ const Payment = ({
             }
           )}
         >
-          Pago
+          {reservationOnly ? "Confirmar reserva" : "Pago"}
           {!isOpen && paymentReady && <CheckCircleSolid />}
         </Heading>
         {!isOpen && paymentReady && (
@@ -141,8 +169,13 @@ const Payment = ({
       </div>
       <div>
         <div className={isOpen ? "block" : "hidden"}>
-          {!paidByGiftcard && availablePaymentMethods?.length && (
+          {!paidByGiftcard && !!availablePaymentMethods?.length && (
             <>
+              {reservationOnly ? (
+                <div className="p-4 bg-ui-bg-subtle rounded-lg text-sm text-ui-fg-subtle">
+                  El pago se coordina de forma manual. Al confirmar, tu reserva quedará registrada.
+                </div>
+              ) : (
               <RadioGroup
                 value={selectedPaymentMethod}
                 onChange={(value: string) => setPaymentMethod(value)}
@@ -168,6 +201,7 @@ const Payment = ({
                   </div>
                 ))}
               </RadioGroup>
+              )}
             </>
           )}
 
@@ -196,12 +230,16 @@ const Payment = ({
             onClick={handleSubmit}
             isLoading={isLoading}
             disabled={
-              (isStripeLike(selectedPaymentMethod) && !cardComplete) ||
-              (!selectedPaymentMethod && !paidByGiftcard)
+              !reservationOnly && (
+                (isStripeLike(selectedPaymentMethod) && !cardComplete) ||
+                (!selectedPaymentMethod && !paidByGiftcard)
+              )
             }
             data-testid="submit-payment-button"
           >
-            {!activeSession && isStripeLike(selectedPaymentMethod)
+            {reservationOnly
+              ? "Confirmar reserva"
+              : !activeSession && isStripeLike(selectedPaymentMethod)
               ? " Ingresar datos de tarjeta"
               : "Continuar con la revisión"}
           </Button>

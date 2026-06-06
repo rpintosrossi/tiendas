@@ -26,10 +26,9 @@ export default async function Addresses(props: {
   return (
     <div className="w-full" data-testid="addresses-page-wrapper">
       <div className="mb-8 flex flex-col gap-y-4">
-        <h1 className="text-2xl-semi">Shipping Addresses</h1>
+        <h1 className="text-2xl-semi">Mis direcciones</h1>
         <p className="text-base-regular">
-          View and update your shipping addresses, you can add as many as you
-          like. Saving your addresses will make them available during checkout.
+          Gestioná tus direcciones de envío. Podés agregar todas las que quieras y estarán disponibles al momento de hacer un pedido.
         </p>
       </div>
       <AddressBook customer={customer} region={region} />

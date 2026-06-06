@@ -11,11 +11,13 @@ import ErrorMessage from "../error-message"
 type PaymentButtonProps = {
   cart: HttpTypes.StoreCart
   "data-testid": string
+  reservationOnly?: boolean
 }
 
 const PaymentButton: React.FC<PaymentButtonProps> = ({
   cart,
   "data-testid": dataTestId,
+  reservationOnly = false,
 }) => {
   const notReady =
     !cart ||
@@ -25,6 +27,10 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
     (cart.shipping_methods?.length ?? 0) < 1
 
   const paymentSession = cart.payment_collection?.payment_sessions?.[0]
+
+  if (reservationOnly) {
+    return <ReservationPaymentButton cart={cart} notReady={notReady} data-testid={dataTestId} />
+  }
 
   switch (true) {
     case isStripeLike(paymentSession?.provider_id):
@@ -205,6 +211,53 @@ const MercadoPagoPaymentButton = ({
         error={errorMessage}
         data-testid="mp-payment-error-message"
       />
+    </>
+  )
+}
+
+const ReservationPaymentButton = ({
+  cart,
+  notReady,
+  "data-testid": dataTestId,
+}: {
+  cart: HttpTypes.StoreCart
+  notReady: boolean
+  "data-testid"?: string
+}) => {
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  const handlePayment = async () => {
+    setSubmitting(true)
+    setErrorMessage(null)
+    try {
+      // Medusa requiere sesión de pago para completar el carrito.
+      // En modo reserva creamos silenciosamente la sesión manual.
+      const activeSession = cart.payment_collection?.payment_sessions?.find(
+        (s) => s.status === "pending"
+      )
+      if (!activeSession) {
+        await initiatePaymentSession(cart, { provider_id: "pp_system_default" })
+      }
+      await placeOrder()
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : String(err))
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <>
+      <Button
+        disabled={notReady}
+        isLoading={submitting}
+        onClick={handlePayment}
+        size="large"
+        data-testid={dataTestId}
+      >
+        Confirmar pedido
+      </Button>
+      <ErrorMessage error={errorMessage} data-testid="reservation-payment-error-message" />
     </>
   )
 }

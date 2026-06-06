@@ -22,7 +22,7 @@ const AccountInfo = ({
   isSuccess,
   isError,
   clearState,
-  errorMessage = "An error occurred, please try again",
+  errorMessage = "Ocurrió un error, por favor intentá de nuevo",
   children,
   'data-testid': dataTestid
 }: AccountInfoProps) => {
@@ -38,6 +38,8 @@ const AccountInfo = ({
   useEffect(() => {
     if (isSuccess) {
       close()
+      const timer = setTimeout(() => clearState(), 3000)
+      return () => clearTimeout(timer)
     }
   }, [isSuccess, close])
 
@@ -59,11 +61,11 @@ const AccountInfo = ({
             variant="secondary"
             className="w-[100px] min-h-[25px] py-1"
             onClick={handleToggle}
-            type={state ? "reset" : "button"}
+            type="button"
             data-testid="edit-button"
             data-active={state}
           >
-            {state ? "Cancel" : "Edit"}
+            {state ? "Cancelar" : "Editar"}
           </Button>
         </div>
       </div>
@@ -82,7 +84,7 @@ const AccountInfo = ({
           data-testid="success-message"
         >
           <Badge className="p-2 my-4" color="green">
-            <span>{label} updated succesfully</span>
+            <span>{label} actualizado correctamente</span>
           </Badge>
         </Disclosure.Panel>
       </Disclosure>
@@ -110,10 +112,10 @@ const AccountInfo = ({
         <Disclosure.Panel
           static
           className={clx(
-            "transition-[max-height,opacity] duration-300 ease-in-out overflow-visible",
+            "transition-[max-height,opacity] duration-300 ease-in-out",
             {
-              "max-h-[1000px] opacity-100": state,
-              "max-h-0 opacity-0": !state,
+              "max-h-[1000px] opacity-100 overflow-visible": state,
+              "max-h-0 opacity-0 overflow-hidden": !state,
             }
           )}
         >
@@ -126,7 +128,7 @@ const AccountInfo = ({
                 type="submit"
                 data-testid="save-button"
               >
-                Save changes
+                Guardar cambios
               </Button>
             </div>
           </div>

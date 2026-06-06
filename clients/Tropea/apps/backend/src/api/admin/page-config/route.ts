@@ -5,6 +5,9 @@ import path from "path"
 const CONFIG_PATH = path.join(process.cwd(), "static", "page-config.json")
 
 export const DEFAULT_PAGE_CONFIG = {
+  store: {
+    reservation_only: false,
+  },
   home: {
     sections: [
       { collectionHandle: "new-arrivals", enabled: true, title: "", ctaText: "VER NEW ARRIVALS", ctaHref: "", bannerImage: "", maxProducts: 8 },

@@ -6,17 +6,37 @@ type OrderDetailsProps = {
   showStatus?: boolean
 }
 
-const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
-  const formatStatus = (str: string) => {
-    const formatted = str.split("_").join(" ")
+const fulfillmentStatusMap: Record<string, string> = {
+  not_fulfilled: "Sin procesar",
+  partially_fulfilled: "Parcialmente listo",
+  fulfilled: "Listo para retirar",
+  partially_shipped: "Parcialmente enviado",
+  shipped: "Enviado",
+  delivered: "Entregado",
+  partially_returned: "Devuelto parcialmente",
+  returned: "Devuelto",
+  cancelled: "Cancelado",
+  requires_action: "Requiere atención",
+}
 
-    return formatted.slice(0, 1).toUpperCase() + formatted.slice(1)
-  }
+const paymentStatusMap: Record<string, string> = {
+  not_paid: "Pendiente de pago",
+  awaiting: "En espera",
+  captured: "Pagado",
+  authorized: "Reservado — Pago al retirar",
+  partially_captured: "Pago parcial",
+  partially_refunded: "Reembolso parcial",
+  refunded: "Reembolsado",
+  cancelled: "Cancelado",
+  requires_action: "Requiere atención",
+}
+
+const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
 
   return (
     <div>
       <Text>
-        We have sent the order confirmation details to{" "}
+        Enviamos la confirmación del pedido a{" "}
         <span
           className="text-ui-fg-medium-plus font-semibold"
           data-testid="order-email"
@@ -26,31 +46,31 @@ const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
         .
       </Text>
       <Text className="mt-2">
-        Order date:{" "}
+        Fecha del pedido:{" "}
         <span data-testid="order-date">
-          {new Date(order.created_at).toDateString()}
+          {new Date(order.created_at).toLocaleDateString("es-AR", { year: "numeric", month: "long", day: "numeric" })}
         </span>
       </Text>
       <Text className="mt-2 text-ui-fg-interactive">
-        Order number: <span data-testid="order-id">{order.display_id}</span>
+        Número de pedido: <span data-testid="order-id">{order.display_id}</span>
       </Text>
 
       <div className="flex items-center text-compact-small gap-x-4 mt-4">
         {showStatus && (
           <>
             <Text>
-              Order status:{" "}
+              Estado del pedido:{" "}
               <span className="text-ui-fg-subtle " data-testid="order-status">
-                {formatStatus(order.fulfillment_status)}
+                {fulfillmentStatusMap[order.fulfillment_status] ?? order.fulfillment_status}
               </span>
             </Text>
             <Text>
-              Payment status:{" "}
+              Estado del pago:{" "}
               <span
                 className="text-ui-fg-subtle "
                 sata-testid="order-payment-status"
               >
-                {formatStatus(order.payment_status)}
+                {paymentStatusMap[order.payment_status] ?? order.payment_status}
               </span>
             </Text>
           </>

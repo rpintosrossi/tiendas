@@ -56,3 +56,15 @@ export async function getHomeBanners(): Promise<HomeBannerConfig[]> {
     return []
   }
 }
+
+export async function getReservationOnly(): Promise<boolean> {
+  try {
+    const data = await sdk.client.fetch<{ store?: { reservation_only?: boolean } }>(
+      "/store/page-config",
+      { next: { revalidate: 30 } } as any
+    )
+    return data?.store?.reservation_only ?? false
+  } catch {
+    return false
+  }
+}

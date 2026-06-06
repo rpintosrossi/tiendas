@@ -146,6 +146,7 @@ export default function HomePageEditor() {
   const [collections, setCollections] = useState<Collection[]>([])
   const [sections, setSections] = useState<SectionConfig[]>([])
   const [banners, setBanners] = useState<BannerConfig[]>([])
+  const [reservationOnly, setReservationOnly] = useState(false)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [dirty, setDirty] = useState(false)
@@ -158,9 +159,10 @@ export default function HomePageEditor() {
       fetch("/admin/collections?limit=100", { credentials: "include" }).then((r) => r.json()),
     ])
       .then(([configData, collectionsData]: [
-        { home?: { sections?: SectionConfig[]; banners?: BannerConfig[] } },
+        { store?: { reservation_only?: boolean }; home?: { sections?: SectionConfig[]; banners?: BannerConfig[] } },
         { collections?: Collection[] }
       ]) => {
+        if (configData?.store?.reservation_only !== undefined) setReservationOnly(configData.store.reservation_only)
         if (configData?.home?.sections?.length) setSections(configData.home.sections)
         if (configData?.home?.banners?.length) setBanners(configData.home.banners)
         if (collectionsData?.collections?.length) setCollections(collectionsData.collections)
@@ -241,7 +243,7 @@ export default function HomePageEditor() {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ home: { sections, banners } }),
+        body: JSON.stringify({ store: { reservation_only: reservationOnly }, home: { sections, banners } }),
       })
       if (!r.ok) throw new Error()
       toast.success("Cambios guardados", { description: "La configuración de la home fue actualizada." })
@@ -296,6 +298,23 @@ export default function HomePageEditor() {
         <InformationCircle />
         <span>Los cambios se reflejan en la tienda en ~30 segundos.</span>
       </div>
+
+      {/* ── Modo tienda ───────────────────────────────────────────────────── */}
+      <Heading level="h2" className="mb-4">Modo de tienda</Heading>
+      <Container className="mb-10">
+        <div className="p-5 flex items-center justify-between">
+          <div>
+            <span className="text-sm font-medium text-ui-fg-base">Solo reservas</span>
+            <p className="text-xs text-ui-fg-subtle mt-0.5">
+              Cuando está activo, el checkout no permite pagos online. Los clientes solo pueden reservar y el pago se coordina de forma manual.
+            </p>
+          </div>
+          <Switch
+            checked={reservationOnly}
+            onCheckedChange={(v) => { setReservationOnly(v); setDirty(true) }}
+          />
+        </div>
+      </Container>
 
       {/* ── Secciones de productos ────────────────────────────────────────── */}
       <Heading level="h2" className="mb-4">Secciones de productos</Heading>

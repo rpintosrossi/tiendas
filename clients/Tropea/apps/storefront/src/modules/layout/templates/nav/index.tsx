@@ -9,7 +9,7 @@ import CartButton from "@modules/layout/components/cart-button"
 import SideMenu from "@modules/layout/components/side-menu"
 
 const NAV_CATEGORIES = [
-  { label: "New Arrivals", href: "/collections" },
+  { label: "New Arrivals", href: "/collections/new-arrival" },
   { label: "Carteras", href: "/categories/carteras" },
   { label: "Billeteras", href: "/categories/billeteras" },
   { label: "Accesorios", href: "/categories/accesorios" },
